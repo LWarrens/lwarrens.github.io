@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Voice studio · LaVorgia Warrens</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./site-theme.css">
+<nav class="site-bar" aria-label="Site"><a href="/">LW</a><a href="/tools/">← Tools</a><a href="https://www.npmjs.com/package/@lavorgia/rvc-native">npm package ↗</a></nav>
+<main>
+  <header><strong>RVC Voice Studio</strong><output id="device">RVC idle</output></header>
+  <h1>Give your text a voice</h1>
+  <p class="intro">Type a line and hear it spoken by a built-in voice. To change who is speaking, add an RVC voice model. Everything runs in your browser.</p>
+  <p class="offline-note">Runs on your device. Once this page has loaded, conversion works offline, and downloaded models are kept in your browser's cache so later visits skip the download.</p>
+  <p class="offline-note">Coded agentically with Claude Code, to address a gap I saw.</p>
+  <div class="studio">
+  <section class="speech-editor">
+    <h2><span class="step">1</span> Add the speech</h2>
+    <label>Source
+      <select id="input-mode">
+        <option value="wav">Audio file</option>
+        <option value="kokoro">Text with Kokoro</option>
+        <option value="zonos">Text with ZONOS3-Mini</option>
+        <option value="qwen">Text with Qwen3-TTS 1.7B</option>
+        <option id="host-tts" value="host" hidden>Text with custom TTS</option>
+      </select>
+    </label>
+    <label id="source">Source audio <input type="file" id="wav" accept="audio/*,video/mp4,video/webm,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac,.weba,.webm"></label>
+    <p id="last-audio" hidden></p>
+    <div id="speech" hidden>
+      <label>Text to speak<textarea id="text" rows="5" maxlength="2400" placeholder="Oh, you made it! I was hoping you would."></textarea></label>
+      <div id="kokoro-controls">
+        <div class="row">
+          <label>Delivery
+            <select id="delivery">
+              <option value="conversational">Conversational</option>
+              <option value="gentle">Gentle</option>
+              <option value="upbeat">Upbeat</option>
+            </select>
+          </label>
+          <label>Source voice
+            <select id="tts-voice">
+              <option value="af_heart">Heart</option>
+              <option value="af_bella">Bella</option>
+              <option value="af_nova">Nova</option>
+              <option value="am_michael">Michael</option>
+            </select>
+          </label>
+          <label>Speed <input type="number" id="tts-speed" min="0.5" max="2" step="0.05" value="1"></label>
+        </div>
+        <p>Delivery presets set the source voice and pace. Use punctuation for pauses and emphasis. The first Kokoro request downloads its runtime and model. Speech is generated in this tab.</p>
+      </div>
+      <div id="qwen-controls" hidden>
+        <label>Source voice <select id="qwen-speaker"><option value="ryan">Ryan</option><option value="aiden">Aiden</option><option value="vivian">Vivian</option></select></label>
+        <label>Delivery instruction <input id="qwen-instruction" maxlength="160" placeholder="Speak with quiet excitement."></label>
+        <details class="model-source">
+          <summary>Model source</summary>
+          <label>Model link <input id="qwen-model" type="text" spellcheck="false" placeholder="hf:Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"></label>
+          <label>…or a local model folder <input id="qwen-folder" type="file" webkitdirectory></label>
+          <p id="qwen-folder-note">A Hugging Face repo (link, <code>hf:org/name</code> or <code>org/name</code>), a direct <code>.safetensors</code> link, or a folder containing <code>config.json</code>, <code>model.safetensors</code> and <code>speech_tokenizer/</code>. Leave empty for the default.</p>
+        </details>
+        <p>Qwen3-TTS 1.7B requires WebGPU and downloads several gigabytes from Hugging Face on first use.</p>
+      </div>
+      <div id="zonos-controls" hidden>
+        <label>Voice <select id="zonos-voice"><option value="">Default (first English voice)</option></select></label>
+        <label>Emotion <select id="zonos-emotion">
+          <option value="">Neutral</option><option value="happy">Happy</option><option value="serene">Serene</option>
+          <option value="surprised">Surprised</option><option value="sad">Sad</option><option value="angry">Angry</option>
+        </select></label>
+        <details class="model-source">
+          <summary>Model source</summary>
+          <label>Model folder link <input id="zonos-model" type="url" spellcheck="false" placeholder="https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/main/web/"></label>
+          <p>A folder served over https (or http from a local server with CORS) that contains <code>voices/</code>, <code>backbone/</code> and <code>zac/</code>, about 880&nbsp;MB. Leave empty for the default.</p>
+        </details>
+        <p>Requires WebGPU. Model assets download from Hugging Face on first use.</p>
+      </div>
+      <div class="actions">
+        <button id="preview" type="button">Hear this speech</button>
+        <output id="tts-device" hidden></output>
+      </div>
+      <div id="speech-dock"></div>
+      <div class="result" id="speech-result" hidden>
+        <p class="note"></p>
+        <canvas class="waveform" width="720" height="86" aria-hidden="true"></canvas>
+        <audio controls aria-label="Speech in the source voice"></audio>
+        <a class="save" download="speech.wav">Save WAV</a>
+      </div>
+    </div>
+  </section>
+  <section class="convert-card">
+    <h2><span class="step">2</span> Convert to another voice <span class="badge" id="voice-badge">Optional</span></h2>
+    <p id="voice-help">The speech is spoken in the source voice you chose. Add an RVC voice model (<code>.pth</code>) to convert it into a different voice.</p>
+    <div class="convert-grid">
+      <div class="engine">
+        <label id="drop">Drop your voice model (<code>.pth</code>, optional <code>.index</code>) here or <u>browse</u>
+          <input id="models" type="file" multiple accept=".pt,.pth,.index">
+        </label>
+        <button id="hosted-voice" hidden type="button"></button>
+        <div id="files"></div>
+        <details id="base" open>
+        <summary id="base-summary">Conversion models</summary>
+        <p>Conversion runs on two models shared by every voice: HuBERT (reads what is said) and RMVPE (tracks the pitch). The standard copies are downloaded once and cached in this browser. To use your own <code>hubert_base.pt</code> or <code>rmvpe.pt</code>, drop them into the box above.</p>
+        <div id="base-files"></div>
+        <button id="hosted-base" type="button"></button>
+        </details>
+        <details id="voice-options">
+        <summary>Conversion settings</summary>
+        <div class="row">
+        <label>Pitch in semitones <input type="number" id="pitch" min="-48" max="48" value="0"></label>
+        <label>Index blend <input type="number" id="blend" min="0" max="1" step="0.05" value="0.75"></label>
+        </div>
+        <div class="row device">
+        <select id="backend" aria-label="Compute device">
+        <option value="auto">Automatic</option><option value="webgpu">WebGPU</option><option value="wasm">WASM SIMD</option>
+        </select>
+        <button id="load" disabled>Load voice now</button>
+        </div>
+        </details>
+      </div>
+      <div class="run">
+        <div class="actions"><button id="convert">Convert &amp; play</button></div>
+        <div id="convert-dock">
+        <div id="activity">
+        <progress id="progress" max="1" value="0" hidden aria-label="Progress"></progress>
+        <button id="cancel" type="button" hidden>Cancel</button>
+        <p role="status" id="status">Enter some text to begin.</p>
+        </div>
+        </div>
+        <div class="result" id="result" hidden>
+        <p class="note"></p>
+        <canvas class="waveform" width="720" height="86" aria-hidden="true"></canvas>
+        <audio controls aria-label="Converted speech"></audio>
+        <a class="save" download="converted.wav">Save WAV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+</main>
+<script type="module" src="./app.js"></script>
+</html>

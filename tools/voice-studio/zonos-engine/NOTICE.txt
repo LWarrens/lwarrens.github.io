@@ -1,0 +1,14 @@
+The WebGPU engine modules in this directory bundle Zyphra's MIT-licensed
+ZONOS3-Mini browser runtime. Source:
+https://github.com/Zyphra/ZONOS3-Mini/tree/77a3bafdeb2eb2b99d1c15d2bf3339b6062bfc74/servers/web
+
+The bundles preserve the engine, worker and codec worker as separate modules.
+Worker URLs point to the resulting JavaScript files relative to engine.js.
+For updates, build servers/web in that checkout and copy the dist JS modules
+and repository LICENSE here. The model weights are fetched separately.
+
+Local changes to the bundled files (re-apply when updating them):
+- worker.js: the unexpanded Vite macro import.meta.glob("./kernels/*.wgsl", ...) is replaced by the
+  kernel sources themselves (node scripts/inline-zonos-kernels.js). Without this the worker throws on load.
+- engine.js: a worker that fails to start now rejects engine.init() instead of leaving it pending
+  forever, and a terminate() export stops both workers so a download can be cancelled.

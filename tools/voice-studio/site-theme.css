@@ -1,0 +1,59 @@
+/* Site theme for the embedded voice studio: same tokens as src/styles/global.css (dark, light by system preference). */
+@font-face { font-family: 'Manrope'; font-weight: 400 600; src: url('./fonts/manrope-400.woff2') format('woff2') }
+@font-face { font-family: 'Manrope'; font-weight: 600 700; src: url('./fonts/manrope-600.woff2') format('woff2') }
+@font-face { font-family: 'Newsreader'; font-weight: 400; src: url('./fonts/newsreader-400.woff2') format('woff2') }
+@font-face { font-family: 'DM Mono'; font-weight: 400; src: url('./fonts/dm-mono-400.woff2') format('woff2') }
+@font-face { font-family: 'DM Mono'; font-weight: 500; src: url('./fonts/dm-mono-500.woff2') format('woff2') }
+:root {
+  color-scheme: dark light;
+  --ink: #f2ede2; --muted: #99958b; --dim: #6d6a63; --paper: #11100d; --surface: #181713;
+  --line: #302e27; --acid: #d9ff57; --accent: #d9ff57; --rust: #e66c3a; --hover: #1d1c17;
+  --on-acid: #111; --glow: rgba(217,255,87,.08); --acid-wash: rgba(217,255,87,.05);
+  font-family: 'Manrope', system-ui, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 78% -10%, var(--glow), transparent 34rem), var(--paper);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --ink: #1c1b17; --muted: #5f5c54; --dim: #7d7a71; --paper: #faf8f3; --surface: #f2efe7;
+    --line: #dcd8cc; --acid: #4f6b00; --accent: #4f6b00; --rust: #b8481a; --hover: #e9e5d9;
+    --on-acid: #faf8f3; --glow: rgba(79,107,0,.06); --acid-wash: rgba(79,107,0,.07);
+  }
+}
+body { background: transparent; line-height: 1.6 }
+::selection { background: var(--acid); color: var(--on-acid) }
+.site-bar { width: min(1150px, calc(100% - 40px)); margin: 0 auto; padding: 22px 0 0; display: flex; justify-content: space-between; font: .75rem 'DM Mono', monospace }
+.site-bar a { color: var(--muted); text-decoration: none }
+.site-bar a:nth-child(2) { margin-left: auto; margin-right: 22px }
+.site-bar a:first-child { color: var(--acid); border: 1px solid var(--acid); padding: 6px 9px }
+.site-bar a:hover { color: var(--ink) }
+header { border-bottom-color: var(--line) }
+header strong { font: 500 .78rem 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--acid) }
+h1 { font: 400 clamp(2.6rem, 6vw, 4.6rem)/1 'Newsreader', Georgia, serif; letter-spacing: -.035em }
+h2 { font: 400 1.6rem 'Newsreader', Georgia, serif; letter-spacing: -.01em }
+.intro, p, details { color: var(--muted) }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 0; box-shadow: none }
+output { background: transparent; color: var(--acid); border: 1px solid var(--line); border-radius: 0; font: .68rem 'DM Mono', monospace; text-transform: uppercase }
+#drop { background: transparent; border: 1px dashed var(--dim); border-radius: 0 }
+#drop:focus-within, #drop:hover, #drop.dragging { border-color: var(--acid); background: var(--acid-wash) }
+#files div, #base-files div { border-bottom-color: var(--line) }
+#files span, #base-files span { color: var(--muted) }
+#files .required, #base-files .required { color: var(--rust) }
+button, input, textarea, select { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 0 }
+input::placeholder, textarea::placeholder { color: var(--dim) }
+button:hover:not(:disabled) { background: var(--hover); border-color: var(--dim) }
+#convert { background: var(--acid); color: var(--on-acid); border-color: var(--acid) }
+#convert:hover:not(:disabled) { background: color-mix(in srgb, var(--acid) 88%, white) }
+button:disabled, #convert:disabled { background: var(--surface); color: var(--dim); border-color: var(--line) }
+:focus-visible { outline-color: var(--acid) }
+#status.busy::before { border-color: var(--line); border-top-color: var(--acid) }
+.result { background: var(--paper); border: 1px solid var(--line); border-radius: 0 }
+progress { accent-color: var(--acid) }
+a { color: var(--acid) }
+a:hover { color: var(--ink) }
+.step { background: transparent !important; color: var(--acid) !important; border: 1px solid var(--acid) }
+code { background: transparent; color: var(--acid); border: 0; padding: 0; font: .9em 'DM Mono', monospace }
+.offline-note { font: .72rem/1.6 'DM Mono', monospace; color: var(--dim); max-width: 70ch; margin: -14px 0 26px }
+.badge { border-radius: 0; font-family: 'DM Mono', monospace; color: var(--dim) }
+.badge.required { color: var(--rust) }
+#convert-help { color: var(--muted) }
